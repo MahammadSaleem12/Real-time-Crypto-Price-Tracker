@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRYPTEX — Live Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ── GRID BACKGROUND ── -->
+  <div class="grid-bg"></div>
+  <div class="scan-line"></div>
+
+  <!-- ── HEADER ── -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">CRYPT<span>EX</span></div>
+      <div class="logo-sub">LIVE MARKET FEED</div>
+    </div>
+    <div class="header-center">
+      <div class="pulse-ring"></div>
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        LIVE
+      </div>
+      <div class="last-update" id="last-update">Connecting...</div>
+    </div>
+    <div class="header-right">
+      <div class="interval-group">
+        <span class="interval-label">REFRESH</span>
+        <div class="interval-btns">
+          <button class="interval-btn" data-sec="5">5s</button>
+          <button class="interval-btn active" data-sec="10">10s</button>
+          <button class="interval-btn" data-sec="30">30s</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── MARKET STATS BAR ── -->
+  <div class="stats-bar" id="stats-bar">
+    <div class="stat-item">
+      <div class="stat-label">MARKET CAP</div>
+      <div class="stat-value" id="stat-mcap">—</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-label">24H VOLUME</div>
+      <div class="stat-value" id="stat-vol">—</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-label">BTC DOMINANCE</div>
+      <div class="stat-value" id="stat-btcd">—</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-label">ACTIVE COINS</div>
+      <div class="stat-value" id="stat-coins">—</div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-item">
+      <div class="stat-label">MARKETS</div>
+      <div class="stat-value" id="stat-markets">—</div>
+    </div>
+  </div>
+
+  <!-- ── CONTROLS ── -->
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="search-input" class="search-input" placeholder="Search coin..." />
+    </div>
+    <div class="filter-group">
+      <button class="filter-btn active" data-filter="all">ALL</button>
+      <button class="filter-btn" data-filter="gainers">▲ GAINERS</button>
+      <button class="filter-btn" data-filter="losers">▼ LOSERS</button>
+      <button class="filter-btn" data-filter="watchlist">★ WATCHLIST</button>
+    </div>
+    <div class="sort-group">
+      <label class="sort-label">SORT</label>
+      <select class="sort-select" id="sort-select">
+        <option value="rank">Rank</option>
+        <option value="price-desc">Price ↓</option>
+        <option value="price-asc">Price ↑</option>
+        <option value="change-desc">Change ↓</option>
+        <option value="change-asc">Change ↑</option>
+        <option value="mcap">Market Cap</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ── TABLE HEADER ── -->
+  <div class="table-header">
+    <div class="th th-rank">#</div>
+    <div class="th th-coin">COIN</div>
+    <div class="th th-price">PRICE (USD)</div>
+    <div class="th th-change">24H %</div>
+    <div class="th th-mcap">MARKET CAP</div>
+    <div class="th th-vol">24H VOLUME</div>
+    <div class="th th-supply">SUPPLY</div>
+    <div class="th th-spark">7D TREND</div>
+    <div class="th th-watch">★</div>
+  </div>
+
+  <!-- ── COIN LIST ── -->
+  <main class="coin-list" id="coin-list">
+    <!-- skeleton loaders -->
+    <div class="skeleton-row" id="skeleton">
+      <div class="skel skel-sm"></div>
+      <div class="skel skel-coin"></div>
+      <div class="skel skel-lg"></div>
+      <div class="skel skel-sm"></div>
+      <div class="skel skel-lg"></div>
+      <div class="skel skel-lg"></div>
+      <div class="skel skel-md"></div>
+      <div class="skel skel-spark"></div>
+    </div>
+  </main>
+
+  <!-- ── PROGRESS BAR ── -->
+  <div class="refresh-bar-wrap">
+    <div class="refresh-bar" id="refresh-bar"></div>
+  </div>
+
+  <!-- ── COIN DETAIL MODAL ── -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="modal">
+      <button class="modal-close" id="modal-close">✕</button>
+      <div class="modal-header">
+        <img class="modal-icon" id="modal-icon" src="" alt="" />
+        <div>
+          <div class="modal-name" id="modal-name"></div>
+          <div class="modal-symbol" id="modal-symbol"></div>
+        </div>
+        <button class="modal-watch-btn" id="modal-watch-btn">☆ Watchlist</button>
+      </div>
+      <div class="modal-price-row">
+        <div class="modal-price" id="modal-price"></div>
+        <div class="modal-change" id="modal-change"></div>
+      </div>
+      <div class="modal-stats-grid" id="modal-stats-grid"></div>
+      <div class="modal-sparkline-label">7-DAY PRICE TREND</div>
+      <canvas class="modal-canvas" id="modal-canvas" width="520" height="120"></canvas>
+    </div>
+  </div>
+
+  <!-- ── TOAST ── -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ── SCRIPTS ── -->
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
